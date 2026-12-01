@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PromptShield local tools</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL PROMPT WORKBENCH</p>
+          <h1>PromptShield</h1>
+        </div>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme" title="Toggle theme">◐</button>
+      </header>
+
+      <section class="input-card" aria-labelledby="input-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR TEXT STAYS HERE</p>
+            <h2 id="input-title">Prompt input</h2>
+          </div>
+          <button id="clear-input" class="text-button" type="button">Clear</button>
+        </div>
+        <label class="sr-only" for="prompt-input">Prompt text to count, split, or scan</label>
+        <textarea id="prompt-input" rows="6" spellcheck="false" placeholder="Paste or type text to count, split, or scan…"></textarea>
+        <p id="privacy-note" class="privacy-note">Processing is local in this extension. Text is not saved or sent to a server.</p>
+      </section>
+
+      <div class="tab-list" role="tablist" aria-label="PromptShield tools">
+        <button id="tab-counter" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="counter-panel">Token tools</button>
+        <button id="tab-scanner" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="scanner-panel">PromptShield scan</button>
+      </div>
+
+      <main>
+        <section id="counter-panel" class="panel" role="tabpanel" aria-labelledby="tab-counter">
+          <div id="tokenizer-status" class="status-line" role="status" aria-live="polite">Loading o200k_base tokenizer locally…</div>
+
+          <section class="stats-card" aria-label="Token context summary">
+            <div class="stat-grid">
+              <div><span class="stat-label">Input tokens</span><strong id="token-count">—</strong></div>
+              <div><span class="stat-label">Remaining</span><strong id="remaining-count">—</strong></div>
+              <div><span class="stat-label">Used</span><strong id="utilization">—</strong></div>
+            </div>
+            <label class="field-label" for="context-limit">Context window (editable token limit)</label>
+            <input id="context-limit" class="number-input" type="number" min="1" step="1" value="128000" inputmode="numeric" />
+            <div class="meter-track" role="progressbar" aria-label="Context window utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="meter-fill" class="meter-fill"></div>
+            </div>
+            <p class="fine-print">o200k_base is a tokenizer encoding, not a universal provider count or complete request-token estimate.</p>
+          </section>
+
+          <section class="split-card" aria-labelledby="split-title">
+            <div class="section-heading compact">
+              <div><p class="eyebrow">LOSSLESS CHUNKS</p><h2 id="split-title">Split text</h2></div>
+            </div>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="split-mode">Boundary mode</label>
+                <select id="split-mode" class="select-input">
+                  <option value="paragraph">Paragraphs</option>
+                  <option value="sentence">Sentences (heuristic)</option>
+                  <option value="markdown">Markdown ATX headings</option>
+                  <option value="custom">Custom literal delimiter</option>
+                </select>
+              </div>
+              <div class="field-group limit-field">
+                <label class="field-label" for="part-limit">Max tokens / part</label>
+                <input id="part-limit" class="number-input" type="number" min="1" step="1" value="1000" inputmode="numeric" />
+              </div>
+            </div>
+            <div id="custom-delimiter-wrap" class="field-group" hidden>
+              <label class="field-label" for="custom-delimiter">Literal delimiter</label>
+              <input id="custom-delimiter" class="text-input" type="text" value="\n---\n" />
+              <p class="fine-print">Case-sensitive literal match. Use \n, \r, and \t for whitespace; delimiter stays with the preceding part.</p>
+            </div>
+            <button id="split-button" class="primary-button" type="button" disabled>Split text</button>
+            <div id="split-status" class="status-line" role="status" aria-live="polite"></div>
+            <div id="chunks" class="chunks-list" aria-live="polite"></div>
+            <button id="copy-all" class="secondary-button" type="button" hidden>Copy all parts</button>
+          </section>
+        </section>
+
+        <section id="scanner-panel" class="panel" role="tabpanel" aria-labelledby="tab-scanner" hidden>
+          <div class="scanner-intro">
+            <p class="eyebrow">EXPLAINABLE REGEX HEURISTICS</p>
+            <h2>Prompt injection indicators</h2>
+            <p>This checks text for configured patterns from the PromptShield Python runner. It is not antivirus, an enforcement boundary, or proof of exploitability.</p>
+          </div>
+          <button id="scan-button" class="primary-button" type="button">Scan prompt text</button>
+          <div id="scan-status" class="status-line" role="status" aria-live="polite">Run a scan to review rule matches.</div>
+          <div id="findings" class="findings-list" aria-live="polite"></div>
+          <details class="rule-details">
+            <summary>What the scanner checks</summary>
+            <p>Eleven local rule groups cover instruction overrides, prompt exfiltration, jailbreaks, unsafe action requests, staged escalation, delimiter/context attacks, indirect injection, authority claims, encoded instructions, persistence, and tool chains. False positives and missed attacks are possible.</p>
+          </details>
+        </section>
+      </main>
+
+      <footer class="footer-note">No account, analytics, backend, or model API is used.</footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

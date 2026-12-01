@@ -4,9 +4,9 @@
 
 PromptShield is an early-stage, MIT-licensed security project for making suspicious instruction patterns visible, reproducible, and actionable. Its current local runner scans prompt text with explainable regular-expression rules and returns findings with rule IDs, severity labels, and evidence excerpts.
 
-The longer-term goal is to help developers evaluate the boundaries between trusted instructions, untrusted content, protected context, and tool-enabled actions. PromptShield is a security-testing project—not a token splitter, a tokenizer, or a production enforcement gateway.
+The longer-term goal is to help developers evaluate the boundaries between trusted instructions, untrusted content, protected context, and tool-enabled actions. The security scanner remains the project's core; the current development tree also includes an experimental local-first Manifest V3 extension that combines prompt scanning with `o200k_base` token counting and splitting. Neither component is a production enforcement gateway.
 
-> **Development status:** The current workspace includes the Python runner, example corpus, unit tests, and a GitHub Actions workflow definition. A separate React dashboard demonstrates detection review and remediation guidance. Some implementation files are still pending publication to GitHub; these instructions require a checkout containing the files listed below. The dashboard is not connected to the Python runner or a live model. No production security guarantees are claimed.
+> **Development status:** The repository includes the Python runner, example corpus, unit tests, and a GitHub Actions workflow definition. The current local development tree also includes an experimental browser extension under `extension/`; extension changes may not be present on the remote branch until separately committed and pushed. A separate React dashboard demonstrates detection review and remediation guidance. The dashboard is not connected to the Python runner or a live model. No production security guarantees are claimed.
 
 ## Contents
 
@@ -20,6 +20,7 @@ The longer-term goal is to help developers evaluate the boundaries between trust
 - [Testing and CI](#testing-and-ci)
 - [Repository layout](#repository-layout)
 - [Security model and limitations](#security-model-and-limitations)
+- [Manifest V3 browser extension](#manifest-v3-browser-extension)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Responsible use and disclosure](#responsible-use-and-disclosure)
@@ -35,6 +36,7 @@ The longer-term goal is to help developers evaluate the boundaries between trust
 | Unit tests | Detection, advanced-pattern subtests, JSONL handling, stdin, CLI metadata, and input validation | Tests scanner behavior, not live model resistance |
 | CI definition | GitHub Actions configured for pushes and pull requests | Requires publication and a successful Actions run before CI can be called active |
 | Separate dashboard | Synthetic event feed, search/filter controls, event detail, prompt lab, and rule guidance | Independent frontend demo; not a Python-runner integration |
+| Experimental MV3 extension | Local `o200k_base` counter/splitter plus a browser-side port of eleven PromptShield heuristic rule groups | In the local development tree; scanner parity and provider token-count equivalence are not guaranteed |
 
 ## Quick start
 
@@ -231,6 +233,11 @@ PromptShield/
 ├── .github/
 │   └── workflows/
 │       └── promptshield-tests.yml
+├── extension/
+│   ├── public/manifest.json
+│   ├── src/core/                 # tokenizer, splitter, scanner, and tests
+│   ├── index.html
+│   └── package.json
 ├── examples/
 │   └── basic_prompt_injection_cases.jsonl
 ├── tests/
@@ -241,7 +248,7 @@ PromptShield/
 └── README.md
 ```
 
-This tree describes the current development workspace. Publish the referenced implementation files together with this README so that relative links and quick-start commands work for a fresh checkout.
+The extension is built separately from the Python runner and is not connected to the separate dashboard. Its browser-side scanner is a local port of the Python rule groups; see its guide for validated behavior and known differences.
 
 ## Security model and limitations
 
@@ -253,6 +260,7 @@ PromptShield examines the points where untrusted content may try to gain authori
 - **No calibrated metrics:** Severity labels are static. The Python runner does not produce confidence probabilities or model-resistance scores.
 - **Small fixtures:** The bundled corpus and tests are demonstrations, not a comprehensive accuracy evaluation.
 - **Bounded testing:** Very large or adversarial inputs have not been benchmarked for resource consumption; run only bounded inputs in controlled evaluation environments.
+- **Browser extension limits:** The popup performs tokenization and scanning locally, requests only `clipboardWrite` for user-triggered copy, and does not include a background worker, content scripts, host permissions, or a prompt upload path. The scanner is not file-malware antivirus. See [`extension/README.md`](extension/README.md) for its split modes, build, and privacy details.
 
 Use defense in depth: preserve instruction separation, minimize secrets in context, enforce least-privilege tools, validate outputs, authorize actions in application code, and require human approval for consequential operations. Do not automatically discard a finding simply because it came from a trusted-looking document or claimed administrator.
 
@@ -263,7 +271,8 @@ Use defense in depth: preserve instruction separation, minimize secrets in conte
 - [x] Small demonstration corpus and unit tests
 - [x] GitHub Actions workflow definition (remote run pending verification)
 - [x] Separate dashboard and rule-guidance demo (runner connection pending)
-- [ ] Publish the implementation files with this documentation
+- [x] Experimental Manifest V3 extension scaffold with local token and scan processing
+- [ ] Review and publish the browser extension separately
 - [ ] Define a shared, versioned findings contract for CLI and dashboard
 - [ ] Connect the dashboard to actual local scan results
 - [ ] Expand labeled attack and benign fixtures; evaluate false positives and missed cases
@@ -295,3 +304,20 @@ For non-sensitive bugs, provide a minimal reproduction, runner version, expected
 ## License
 
 PromptShield is licensed under the [MIT License](LICENSE). Copyright © 2026 Gotham Laboratories.
+
+
+## Manifest V3 browser extension
+
+The local development tree includes a local-first Chrome extension in [`extension/`](extension/README.md) that combines the existing PromptShield regex indicators with an `o200k_base` token counter and wrapper-aware splitter. The browser scanner ports the eleven Python rule IDs; it remains heuristic and is not file-malware antivirus or an enforcement boundary. Prompt text is processed in the popup and is not saved or transmitted. The extension requests only `clipboardWrite` for explicit copy actions.
+
+Build and test the extension from the repository root:
+
+```bash
+cd extension
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
+
+Load `extension/dist/` through `chrome://extensions` → **Developer mode** → **Load unpacked**. See the [extension guide](extension/README.md) for supported split modes, local-only behavior, and known limits.

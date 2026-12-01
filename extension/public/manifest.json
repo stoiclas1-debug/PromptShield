@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PromptShield — Token Counter & Splitter",
+  "version": "0.1.0",
+  "description": "Count and split prompt tokens locally; scan text for explainable injection indicators.",
+  "minimum_chrome_version": "120",
+  "permissions": ["clipboardWrite"],
+  "action": {
+    "default_title": "PromptShield local tools",
+    "default_popup": "index.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
